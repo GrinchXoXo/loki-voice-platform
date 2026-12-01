@@ -1,0 +1,12 @@
+.env
+*.db
+__pycache__/
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.terraform/
+*.tfstate*
+*.tfvars
+!*.tfvars.example
+backend.hcl

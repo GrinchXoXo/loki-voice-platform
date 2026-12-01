@@ -1,0 +1,37 @@
+# Production edge on the control-plane VM. Caddy obtains and renews the TLS cert (HTTP-01).
+{
+	email {$ACME_EMAIL}
+}
+
+{$API_DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		-Server
+	}
+	handle /internal/* {
+		respond 404
+	}
+	handle /metrics {
+		respond 404
+	}
+	# WSS terminates here and is forwarded over the WireGuard tunnel to the GPU worker.
+	handle_path /worker/* {
+		reverse_proxy 10.77.0.2:8765 {
+			transport http {
+				dial_timeout 3s
+			}
+		}
+	}
+	handle {
+		reverse_proxy 127.0.0.1:8000
+	}
+	log {
+		output file /var/log/caddy/access.log {
+			roll_size 50MiB
+			roll_keep 5
+		}
+		format json
+	}
+}

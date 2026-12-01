@@ -1,0 +1,21 @@
+#!/bin/bash
+# First boot only. Joins the WireGuard mesh as 10.77.0.2 and pulls the worker image.
+# The worker's private key is generated HERE and never leaves the box; the operator copies
+# the printed PUBLIC key into the hub (see docs/operations/runbook.md#wireguard).
+set -euo pipefail
+apt-get update -y && apt-get install -y wireguard-tools
+umask 077
+wg genkey | tee /etc/wireguard/worker.key | wg pubkey > /etc/wireguard/worker.pub
+cat > /etc/wireguard/wg0.conf <<WG
+[Interface]
+Address = 10.77.0.2/32
+PostUp = wg set %i private-key /etc/wireguard/worker.key
+
+[Peer]
+PublicKey = ${hub_public_key}
+Endpoint = ${hub_endpoint}
+AllowedIPs = 10.77.0.1/32
+PersistentKeepalive = 25
+WG
+systemctl enable --now wg-quick@wg0
+echo "worker wireguard public key: $(cat /etc/wireguard/worker.pub)" | systemd-cat -t loki-bootstrap

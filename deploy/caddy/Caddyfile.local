@@ -1,0 +1,16 @@
+# Same routing as production, plain HTTP on :8080 for local use.
+:8080 {
+	# The internal billing callback is reachable only on the private network, never from the edge.
+	handle /internal/* {
+		respond 404
+	}
+	handle /metrics {
+		respond 404
+	}
+	handle_path /worker/* {
+		reverse_proxy worker:8765
+	}
+	handle {
+		reverse_proxy api:8000
+	}
+}

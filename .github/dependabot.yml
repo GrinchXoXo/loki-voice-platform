@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+  - package-ecosystem: pip
+    directories: [/services/api, /services/worker]
+    schedule: { interval: weekly }
+  - package-ecosystem: docker
+    directories: [/services/api, /services/worker]
+    schedule: { interval: weekly }
+  - package-ecosystem: terraform
+    directories: [/infra/terraform/envs/prod]
+    schedule: { interval: monthly }

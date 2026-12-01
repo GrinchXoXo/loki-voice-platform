@@ -1,0 +1,25 @@
+[project]
+name = "loki-api"
+version = "0.1.0"
+description = "Control plane: accounts, entitlement, session tickets, worker lifecycle, billing."
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "sqlalchemy>=2.0",
+  "psycopg[binary]>=3.2",
+  "httpx>=0.27",
+  "prometheus-client>=0.20",
+  "loki-common",
+]
+
+[project.optional-dependencies]
+aws = ["boto3>=1.34"]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["app"]

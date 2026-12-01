@@ -1,0 +1,8 @@
+# Control plane: restart the tunnel if the GPU worker peer stops handshaking while it should be up.
+[Unit]
+Description=WireGuard hub watchdog
+After=wg-quick@wg0.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/wg-watchdog.sh

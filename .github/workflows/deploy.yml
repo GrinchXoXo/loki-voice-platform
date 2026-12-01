@@ -1,0 +1,32 @@
+# Manual, approval-gated deploy of a released version to the control plane.
+# Requires the "production" environment with required reviewers and these secrets:
+#   DEPLOY_HOST, DEPLOY_SSH_KEY, DEPLOY_KNOWN_HOSTS
+name: Deploy control plane
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Image tag to deploy (e.g. 0.3.1)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: SSH setup (pinned host key, no TOFU)
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          echo "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - name: Roll out with health gate and automatic rollback
+        env:
+          VERSION: ${{ inputs.version }}
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          scp deploy/scripts/rollout.sh "deploy@$HOST:/tmp/rollout.sh"
+          ssh "deploy@$HOST" "sudo bash /tmp/rollout.sh '$VERSION'"

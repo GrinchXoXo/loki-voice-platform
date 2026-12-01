@@ -1,0 +1,14 @@
+oci_region              = "uk-london-1"
+oci_compartment_ocid    = "ocid1.compartment.oc1..example"
+oci_availability_domain = "Xyzz:UK-LONDON-1-AD-1"
+oci_image_ocid          = "ocid1.image.oc1.uk-london-1.example"
+ssh_public_key          = "ssh-ed25519 AAAA... operator"
+admin_cidrs             = ["203.0.113.7/32"]
+api_domain              = "api.example.com"
+
+aws_vpc_id               = "vpc-0123456789abcdef0"
+aws_subnet_id            = "subnet-0123456789abcdef0"
+wireguard_hub_public_key = "BASE64_PUBLIC_KEY_FROM_/etc/wireguard/hub.pub"
+budget_email             = "ops@example.com"
+
+cloudflare_account_id = "0123456789abcdef0123456789abcdef"

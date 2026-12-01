@@ -1,0 +1,10 @@
+# OCI Object Storage speaks S3; free tier includes 20 GB. Any S3-compatible bucket works.
+bucket                      = "loki-tfstate"
+key                         = "prod/terraform.tfstate"
+region                      = "uk-london-1"
+endpoints                   = { s3 = "https://<namespace>.compat.objectstorage.uk-london-1.oraclecloud.com" }
+skip_region_validation      = true
+skip_credentials_validation = true
+skip_requesting_account_id  = true
+skip_metadata_api_check     = true
+use_path_style              = true

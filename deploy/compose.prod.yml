@@ -1,0 +1,17 @@
+# /opt/loki/compose.prod.yml on the control plane. Images are pinned by LOKI_VERSION (set by rollout.sh).
+# Secrets come from /etc/loki/api.env (0600, root), never from this file.
+name: loki
+services:
+  api:
+    image: ghcr.io/grinchxoxo/loki-voice-platform/api:${LOKI_VERSION:?}
+    env_file: /etc/loki/api.env
+    network_mode: host # binds 127.0.0.1:8000 behind Caddy; reaches the worker at 10.77.0.2 over wg0
+    command: ["uvicorn", "app.main:app_factory", "--factory", "--host", "127.0.0.1", "--port", "8000", "--proxy-headers"]
+    restart: unless-stopped
+    logging: { driver: json-file, options: { max-size: 20m, max-file: "5" } }
+  db:
+    image: postgres:16-alpine
+    env_file: /etc/loki/db.env
+    volumes: ["/var/lib/loki/pg:/var/lib/postgresql/data"]
+    ports: ["127.0.0.1:5432:5432"]
+    restart: unless-stopped

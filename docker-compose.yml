@@ -1,0 +1,65 @@
+# Local replica of production: edge proxy, control plane, compute plane, Postgres, metrics.
+#   cp .env.example .env && docker compose up --build
+#   python tools/smoke.py            # starts a session and streams 3 s of audio end to end
+name: loki-voice
+
+x-secret: &secret
+  TICKET_SECRET: ${TICKET_SECRET:?set TICKET_SECRET in .env (openssl rand -hex 32)}
+
+services:
+  edge:
+    image: caddy:2.8-alpine
+    ports: ["8080:8080"]
+    volumes: ["./deploy/caddy/Caddyfile.local:/etc/caddy/Caddyfile:ro"]
+    depends_on: [api, worker]
+
+  api:
+    build: { context: ., dockerfile: services/api/Dockerfile }
+    environment:
+      <<: *secret
+      DATABASE_URL: postgresql+psycopg://loki:loki@db:5432/loki
+      PUBLIC_WS_URL: ws://localhost:8080/worker/ws
+      WORKER_CONTROLLER: local
+      WORKER_HEALTH_URL: http://worker:8765/health
+      DEMO_SEED: "1"
+    depends_on:
+      db: { condition: service_healthy }
+
+  worker:
+    build: { context: ., dockerfile: services/worker/Dockerfile }
+    environment:
+      <<: *secret
+      API_INTERNAL_URL: http://api:8000
+      WORKER_MAX_SESSIONS: "1"
+    # In production this runs on an on-demand GPU VM reached only over WireGuard.
+    # deploy: { resources: { reservations: { devices: [{ capabilities: [gpu] }] } } }
+
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: loki, POSTGRES_PASSWORD: loki, POSTGRES_DB: loki }
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U loki"]
+      interval: 5s
+      retries: 10
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    volumes:
+      - ./observability/prometheus:/etc/prometheus:ro
+    ports: ["9090:9090"]
+    profiles: [observability]
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["3000:3000"]
+    profiles: [observability]
+
+volumes:
+  pgdata:

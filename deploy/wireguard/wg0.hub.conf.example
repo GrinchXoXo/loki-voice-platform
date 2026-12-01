@@ -1,0 +1,11 @@
+# /etc/wireguard/wg0.conf on the control plane (hub). Keys are generated on each box;
+# only PUBLIC keys are ever copied between machines.
+[Interface]
+Address = 10.77.0.1/24
+ListenPort = 51820
+PostUp = wg set %i private-key /etc/wireguard/hub.key
+
+[Peer]
+# GPU worker. Paste the key printed by the worker's first-boot log.
+PublicKey = <WORKER_PUBLIC_KEY>
+AllowedIPs = 10.77.0.2/32

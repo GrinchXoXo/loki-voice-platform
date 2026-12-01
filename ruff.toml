@@ -1,0 +1,12 @@
+line-length = 120
+target-version = "py311"
+
+[lint]
+select = ["E", "F", "I", "B", "UP", "S", "ASYNC"]
+ignore = ["B008", "S101", "S104", "S603", "S607"]  # FastAPI Depends defaults; asserts in tests; 0.0.0.0 inside containers
+
+[lint.per-file-ignores]
+"**/tests/**" = ["S105", "S106"]
+
+[lint.isort]
+known-first-party = ["app", "worker", "loki_common"]
