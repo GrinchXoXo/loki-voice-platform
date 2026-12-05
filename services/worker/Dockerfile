@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1.7
 # Build from the repo root:  docker build -f services/worker/Dockerfile .
-FROM python:3.12-slim AS build
+FROM python:3.15-slim AS build
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /src
 COPY libs/loki_common libs/loki_common
 COPY services/worker services/worker
 RUN python -m venv /venv && /venv/bin/pip install ./libs/loki_common ./services/worker
 
-FROM python:3.12-slim
+FROM python:3.15-slim
 LABEL org.opencontainers.image.source="https://github.com/GrinchXoXo/loki-voice-platform" \
       org.opencontainers.image.description="Loki Voice Platform worker"
 RUN useradd --system --uid 10001 --no-create-home loki
